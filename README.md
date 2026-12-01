@@ -94,22 +94,9 @@ CBT(인지행동치료) 원리를 바탕으로 생각을 함께 정리해 주는
 
 ## 시스템 구조
 
-```mermaid
-flowchart LR
-    user(["👤 사용자<br/>휴대폰 · PC"])
-    fe["📱 <b>Frontend · PWA</b><br/>React 19 · Vite · Tailwind 4<br/>서비스 워커 (오프라인 · 알림)"]
-    be["⚙️ <b>Backend · FastAPI</b><br/>인증 · 대화 · 위기 감지<br/>상담 계획 · 요약 · 알림 예약"]
-    db[("🗄️ <b>DB</b><br/>SQLite (로컬)<br/>Supabase (배포)")]
-    model["🤖 <b>상담 모델</b><br/>Qwen3.5 27B + DPO LoRA<br/>RunPod Serverless"]
-    push["🔔 <b>브라우저 푸시 서비스</b><br/>Web Push (VAPID)"]
-
-    user <--> fe
-    fe <-->|"HTTPS · SSE"| be
-    be <--> db
-    be -->|"상담 · 요약<br/>/run → /status"| model
-    be -->|"상담 시간 알림"| push
-    push -.-> fe
-```
+<p align="center">
+  <img src="docs/images/architecture.webp" alt="Synap 시스템 아키텍처: 사용자 → CloudFront → S3(React PWA) / Nginx → FastAPI(EC2·Docker) → RunPod Qwen3.5 27B, Supabase(배포)·SQLite(로컬)" width="900" />
+</p>
 
 대화 한 턴이 처리되는 순서:
 
