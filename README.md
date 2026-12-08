@@ -127,7 +127,7 @@ sequenceDiagram
 
 - **모델 호출**: `LLM_MODE`로 바꿉니다. `runpod`(팀 모델) · `http`(OpenAI 호환 서버) · `mock`(개발용 고정 응답).
 - **모델 서버 보호**: 동시 호출 수와 대기 줄을 제한하고, 너무 오래 걸리면 RunPod 작업을 취소합니다. 몰리면 "지금 이용하는 분이 많아요"로 안내합니다. ([자세히](docs/demo-guide.md#8-모델-호출-보호-동시-호출-제한--타임아웃))
-- **배포 계획**: 프론트 AWS CloudFront + S3, 백엔드 AWS EC2(Docker + Nginx), DB Supabase. 아직 배포 설정 파일은 없습니다.
+- **배포**: 프론트 AWS CloudFront + S3, 백엔드 AWS EC2(Docker), DB Supabase. GitHub Actions 로 자동 배포합니다. ([배포 가이드](docs/deploy.md))
 
 <br />
 

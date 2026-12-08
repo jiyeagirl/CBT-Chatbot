@@ -1,0 +1,9 @@
+# EC2 의 /opt/synap/docker-compose.yml 로 복사되어 쓰인다. (deploy-backend 워크플로가 올려 줌)
+# /opt/synap/.env 에 비밀 값(DATABASE_URL, JWT_SECRET, RUNPOD_* 등)을 직접 넣어 둔다.
+services:
+  api:
+    image: ${API_IMAGE}
+    env_file: .env
+    ports:
+      - "80:8000"   # CloudFront 가 EC2 의 80 번 포트로 /api/* 를 보낸다
+    restart: unless-stopped
