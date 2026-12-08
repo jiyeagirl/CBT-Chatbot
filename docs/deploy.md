@@ -7,11 +7,11 @@
 ```
 - 프론트와 API가 같은 주소라서 도메인·인증서·CORS 설정이 필요 없습니다.
 - `main`에 push 하면 바뀐 쪽만 자동 배포됩니다. 백엔드: 테스트 → 이미지를 ECR에 올림 → SSM으로 EC2에서 마이그레이션·재시작. 프론트: 테스트 → 빌드 → S3 → CloudFront 캐시 비움.
-- 리전은 서울(`ap-northeast-2`)을 가정합니다. 아래 `<ACCOUNT_ID>`는 본인 AWS 계정 번호(12자리)로 바꾸세요.
+- 리전은 시드니(`ap-southeast-2`)를 씁니다. 무료 플랜 계정은 시드니 한 곳만 쓸 수 있습니다. (서울 등은 "리전 사용 불가"로 막힘) 아래 `<ACCOUNT_ID>`는 본인 AWS 계정 번호(12자리)로 바꾸세요.
 
 ## 0. 먼저 준비
 - **DB**: 시연용(사용자 1~2명, 서버 1대)이라 **SQLite**를 씁니다. EC2의 `/opt/synap/data/synap.db` 파일에 저장되며 배포해도 유지됩니다. 실제 서비스로 전환할 때는 Supabase(Postgres)의 `DATABASE_URL`로 바꾸면 됩니다. (`postgresql+psycopg://USER:PASSWORD@HOST:5432/postgres` 형식)
-- AWS 콘솔 우측 상단 리전을 **서울**로 맞춥니다. 루트 계정 대신 IAM Identity Center/IAM 사용자로 작업하는 것을 권장합니다.
+- 무료 플랜은 리전이 시드니로 고정되어 지역 선택 메뉴가 보이지 않을 수 있습니다. 주소창에 `ap-southeast-2`가 있는지 확인하세요. 루트 계정 대신 IAM Identity Center/IAM 사용자로 작업하는 것을 권장합니다.
 - 예산 알림: Billing → Budgets 에서 월 $30 알림을 걸어 두면 크레딧이 새는 것을 빨리 알 수 있습니다.
 
 ## 1. 저장소(ECR)와 S3 버킷 3개
@@ -76,14 +76,14 @@ Create distribution:
    {"Version":"2012-10-17","Statement":[
      {"Effect":"Allow","Action":"ecr:GetAuthorizationToken","Resource":"*"},
      {"Effect":"Allow","Action":["ecr:BatchCheckLayerAvailability","ecr:InitiateLayerUpload","ecr:UploadLayerPart","ecr:CompleteLayerUpload","ecr:PutImage"],
-      "Resource":"arn:aws:ecr:ap-northeast-2:<ACCOUNT_ID>:repository/synap-api"},
+      "Resource":"arn:aws:ecr:ap-southeast-2:<ACCOUNT_ID>:repository/synap-api"},
      {"Effect":"Allow","Action":["s3:PutObject"],"Resource":"arn:aws:s3:::synap-deploy-<ACCOUNT_ID>/*"},
      {"Effect":"Allow","Action":["s3:PutObject","s3:DeleteObject","s3:GetObject"],"Resource":"arn:aws:s3:::synap-frontend-<ACCOUNT_ID>/*"},
      {"Effect":"Allow","Action":"s3:ListBucket","Resource":"arn:aws:s3:::synap-frontend-<ACCOUNT_ID>"},
      {"Effect":"Allow","Action":"cloudfront:CreateInvalidation","Resource":"arn:aws:cloudfront::<ACCOUNT_ID>:distribution/<DISTRIBUTION_ID>"},
      {"Effect":"Allow","Action":["ssm:SendCommand"],"Resource":[
-        "arn:aws:ssm:ap-northeast-2::document/AWS-RunShellScript",
-        "arn:aws:ec2:ap-northeast-2:<ACCOUNT_ID>:instance/<INSTANCE_ID>"]},
+        "arn:aws:ssm:ap-southeast-2::document/AWS-RunShellScript",
+        "arn:aws:ec2:ap-southeast-2:<ACCOUNT_ID>:instance/<INSTANCE_ID>"]},
      {"Effect":"Allow","Action":["ssm:GetCommandInvocation","ssm:ListCommandInvocations"],"Resource":"*"}
    ]}
    ```
@@ -93,7 +93,7 @@ Create distribution:
 
      | 이름 | 값 |
      |---|---|
-     | `AWS_REGION` | `ap-northeast-2` |
+     | `AWS_REGION` | `ap-southeast-2` |
      | `ECR_REPOSITORY` | `synap-api` |
      | `DEPLOY_BUCKET` | `synap-deploy-<ACCOUNT_ID>` |
      | `EC2_INSTANCE_ID` | `i-0123...` |

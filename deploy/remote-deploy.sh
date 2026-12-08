@@ -3,7 +3,7 @@
 set -euo pipefail
 
 IMAGE="$1"
-REGION="${AWS_REGION:-ap-northeast-2}"
+REGION="${AWS_REGION:-ap-southeast-2}"
 cd /opt/synap
 
 aws ecr get-login-password --region "$REGION" | docker login --username AWS --password-stdin "${IMAGE%%/*}"
