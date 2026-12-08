@@ -10,7 +10,7 @@
 - 리전은 서울(`ap-northeast-2`)을 가정합니다. 아래 `<ACCOUNT_ID>`는 본인 AWS 계정 번호(12자리)로 바꾸세요.
 
 ## 0. 먼저 준비
-- **Supabase** 프로젝트를 만들고 Postgres 연결 문자열을 복사합니다. 형식은 `postgresql+psycopg://USER:PASSWORD@HOST:5432/postgres` 입니다. (`postgresql://` 로 시작하면 `postgresql+psycopg://` 로 바꿉니다)
+- **DB**: 시연용(사용자 1~2명, 서버 1대)이라 **SQLite**를 씁니다. EC2의 `/opt/synap/data/synap.db` 파일에 저장되며 배포해도 유지됩니다. 실제 서비스로 전환할 때는 Supabase(Postgres)의 `DATABASE_URL`로 바꾸면 됩니다. (`postgresql+psycopg://USER:PASSWORD@HOST:5432/postgres` 형식)
 - AWS 콘솔 우측 상단 리전을 **서울**로 맞춥니다. 루트 계정 대신 IAM Identity Center/IAM 사용자로 작업하는 것을 권장합니다.
 - 예산 알림: Billing → Budgets 에서 월 $30 알림을 걸어 두면 크레딧이 새는 것을 빨리 알 수 있습니다.
 
@@ -38,7 +38,7 @@ ECR 저장소에는 라이프사이클 규칙으로 "이미지 10개 초과분 �
    ```
    `.env.example`을 참고해 최소 아래를 채웁니다. 이 파일은 서버에만 있고 GitHub에는 올리지 않습니다.
    ```
-   DATABASE_URL=postgresql+psycopg://...        # Supabase
+   DATABASE_URL=sqlite:////data/synap.db        # 슬래시 4개. 컨테이너 안 /data 가 EC2 의 /opt/synap/data
    JWT_SECRET=<긴 무작위 문자열>                 # openssl rand -hex 32
    CRISIS_LOG_SECRET=<긴 무작위 문자열>
    CORS_ORIGINS=https://<나중에 알게 될 cloudfront 주소>
@@ -114,5 +114,6 @@ curl https://<dxxxx>.cloudfront.net/api/v1/health     # {"status":"ok"}
 - **롤백**: Actions에서 이전 성공 실행을 Re-run 하면 그 커밋의 이미지로 되돌아갑니다. (DB 마이그레이션은 되돌아가지 않으니 주의)
 - **보관 기간 정리**는 EC2의 cron(`/etc/cron.d/synap-retention`)이 매일 새벽 4시(KST)에 돌립니다.
 - **웹 푸시**(상담 알림)는 HTTPS가 필요한데 CloudFront 주소가 HTTPS라서 그대로 동작합니다.
+- **SQLite 주의**: EC2 인스턴스를 삭제하면 DB도 사라집니다. 시연 데이터를 남기려면 EBS 스냅샷을 만들어 두세요. 서버를 2대 이상으로 늘리거나 실제 이용자를 받을 때는 Supabase로 옮기세요.
 - 서버를 한 대로 운영하므로 배포 중 몇 초는 끊깁니다. 이용자가 늘면 그때 로드밸런서·다중 서버를 검토하세요.
 - 비용: EC2 t3.small ≈ $17/월, Elastic IP ≈ $3.6/월, 나머지는 소액입니다. RunPod 비용은 별도입니다.

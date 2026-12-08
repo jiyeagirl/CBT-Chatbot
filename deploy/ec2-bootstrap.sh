@@ -11,7 +11,8 @@ curl -fsSL "https://github.com/docker/compose/releases/download/v2.29.7/docker-c
   -o /usr/local/lib/docker/cli-plugins/docker-compose
 chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
 
-mkdir -p /opt/synap
+mkdir -p /opt/synap /opt/synap/data
+chown 1000:1000 /opt/synap/data   # 컨테이너의 app 사용자(uid 1000)가 SQLite 파일을 쓴다
 touch /opt/synap/.env
 chmod 600 /opt/synap/.env
 

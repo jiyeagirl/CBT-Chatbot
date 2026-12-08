@@ -6,4 +6,6 @@ services:
     env_file: .env
     ports:
       - "80:8000"   # CloudFront 가 EC2 의 80 번 포트로 /api/* 를 보낸다
+    volumes:
+      - /opt/synap/data:/data   # SQLite 파일 보관 (배포해도 데이터가 남는다)
     restart: unless-stopped
